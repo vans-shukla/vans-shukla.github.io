@@ -1,1 +1,731 @@
-<html>Hello world</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Dressing Room | Vanshika Shukla</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@400;500;700&display=swap');
+
+:root {
+  --black: #111;
+  --white: #f5f2ed;
+  --silver: #aaa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080808;
+  color: var(--white);
+  font-family: 'Montserrat', sans-serif;
+}
+
+button { cursor: pointer; font: inherit; }
+
+.screen {
+  min-height: 100vh;
+  display: none;
+}
+
+.screen.active { display: flex; }
+
+/* THE ENTRANCE */
+
+#entrance {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at center, #444 0%, #151515 60%, #050505 100%);
+  perspective: 1200px;
+  padding: 35px 15px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.main-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(40px, 7vw, 90px);
+  font-weight: 400;
+  text-align: center;
+  margin: 12px 0 25px;
+}
+
+.door-frame {
+  width: min(330px, 80vw);
+  height: 520px;
+  max-height: 65vh;
+  padding: 12px;
+  border: 8px ridge #888;
+  background: #222;
+  box-shadow: 0 0 70px #000, 0 20px 30px #000;
+}
+
+.door {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: linear-gradient(95deg, #161616, #4a4a4a 48%, #202020);
+  border: 4px solid #777;
+  box-shadow: inset 0 0 25px #000;
+  transform-origin: left;
+  transition: transform 1.4s ease;
+}
+
+.door.open { transform: rotateY(-85deg); }
+
+.panel {
+  position: absolute;
+  left: 12%;
+  width: 76%;
+  border: 5px double #858585;
+  box-shadow: inset 0 0 20px #080808, 0 0 5px #000;
+}
+
+.panel.top { top: 6%; height: 38%; }
+.panel.bottom { bottom: 6%; height: 38%; }
+
+.panel::after {
+  content: "❦";
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 65px;
+  color: #888;
+  opacity: .65;
+}
+
+.knob {
+  position: absolute;
+  right: 8%;
+  top: 49%;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 5px double #ddd;
+  color: #111;
+  background: radial-gradient(circle at 35% 30%, white, #aaa 35%, #333 75%);
+  box-shadow: 0 0 0 9px #444, 0 0 0 12px #999;
+  font-size: 25px;
+  z-index: 3;
+  transition: transform .3s;
+}
+
+.knob:hover { transform: rotate(35deg) scale(1.1); }
+
+.click-label {
+  position: absolute;
+  top: 61%;
+  right: 2%;
+  background: #e8e4dc;
+  color: #111;
+  padding: 8px;
+  font-size: 10px;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.enter-caption {
+  margin-top: 25px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+/* DRESSING ROOM */
+
+#room {
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(90deg, #202020 0 3px, #262626 3px 85px);
+  min-height: 100vh;
+}
+
+.room-header {
+  text-align: center;
+  padding: 35px 15px 15px;
+  background: #101010d9;
+}
+
+.room-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(45px, 7vw, 80px);
+  font-weight: 400;
+  margin: 5px;
+}
+
+.room-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 22px;
+  width: min(1400px, 96%);
+  margin: 35px auto;
+  align-items: stretch;
+}
+
+/* OPEN CLOSET */
+
+.closet {
+  border: 12px ridge #777;
+  background: linear-gradient(90deg, #111, #343434, #111);
+  min-height: 500px;
+  position: relative;
+  padding: 30px 10px;
+  box-shadow: inset 0 0 30px #000;
+}
+
+.closet h2, .board h2 {
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.rail {
+  height: 7px;
+  background: linear-gradient(#ddd, #555);
+  margin: 55px 5px 0;
+  box-shadow: 0 2px 8px #000;
+}
+
+.clothes {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0;
+  margin-top: 3px;
+  overflow: hidden;
+}
+
+.coat {
+  position: relative;
+  width: 23%;
+  height: 230px;
+  margin: 0 -2px;
+  clip-path: polygon(30% 0, 70% 0, 100% 15%, 85% 40%, 90% 100%, 10% 100%, 15% 40%, 0 15%);
+  background: repeating-linear-gradient(105deg, #eee, #aaa 5px, #ddd 11px, #777 16px);
+  box-shadow: inset 0 0 30px #111;
+}
+
+.coat:nth-child(2) {
+  height: 265px;
+  background: repeating-linear-gradient(105deg, #444, #999 7px, #333 15px);
+}
+
+.coat:nth-child(3) {
+  height: 245px;
+  background: repeating-linear-gradient(105deg, #ddd, #777 6px, #eee 12px);
+}
+
+.coat:nth-child(4) {
+  height: 220px;
+  background: repeating-linear-gradient(105deg, #555, #111 6px, #888 13px);
+}
+
+.hanger {
+  position: absolute;
+  top: -20px;
+  left: 45%;
+  color: #ddd;
+  font-size: 25px;
+}
+
+.closet-caption {
+  text-align: center;
+  margin-top: 55px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 23px;
+}
+
+/* RUNWAY BOARD */
+
+.board {
+  background: #a6a6a6;
+  color: #111;
+  border: 16px ridge #555;
+  padding: 18px;
+  box-shadow: 0 15px 30px #000;
+  min-height: 500px;
+}
+
+.board-heading {
+  text-align: center;
+  border-bottom: 2px solid #222;
+  padding-bottom: 12px;
+}
+
+.board-heading span {
+  letter-spacing: 3px;
+  font-size: 10px;
+}
+
+.board-heading h2 {
+  font-size: 36px;
+  margin: 8px 0;
+}
+
+.papers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  padding: 35px 5px;
+}
+
+.paper {
+  position: relative;
+  background: #f4f0e8;
+  color: #111;
+  width: 45%;
+  min-width: 145px;
+  min-height: 250px;
+  border: 0;
+  padding: 28px 12px 15px;
+  box-shadow: 5px 8px 12px #555;
+  transition: transform .3s;
+  text-align: center;
+}
+
+.paper:first-child { transform: rotate(-5deg); }
+.paper:last-child { transform: rotate(5deg); }
+
+.paper:hover {
+  transform: rotate(0) scale(1.06);
+  z-index: 2;
+}
+
+.pin {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: #222;
+  border-radius: 50%;
+  box-shadow: 2px 3px 3px #888;
+}
+
+.paper .issue {
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.paper h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  margin: 20px 0 8px;
+  line-height: 1;
+}
+
+.paper p {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 18px;
+}
+
+.paper .view {
+  display: inline-block;
+  border-top: 1px solid #111;
+  padding-top: 8px;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* VANITY TABLE */
+
+.vanity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 500px;
+}
+
+.mirror-frame {
+  width: 95%;
+  max-width: 330px;
+  aspect-ratio: 4/5;
+  border: 15px solid #333;
+  border-radius: 48% 48% 8% 8%;
+  padding: 15px;
+  background: #111;
+  box-shadow: 0 0 20px #000;
+  position: relative;
+}
+
+.mirror {
+  height: 100%;
+  border-radius: 48% 48% 5% 5%;
+  background: linear-gradient(125deg, #777, #ddd 35%, #555 65%, #bbb);
+  box-shadow: inset 0 0 20px #333;
+  display: grid;
+  place-items: center;
+  color: #333;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 27px;
+  font-style: italic;
+  text-align: center;
+}
+
+.bulb {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 12px 4px #fff9df;
+}
+
+.b1 { top: 12%; left: -10px; }
+.b2 { top: 35%; left: -10px; }
+.b3 { top: 60%; left: -10px; }
+.b4 { top: 85%; left: -10px; }
+.b5 { top: 12%; right: -10px; }
+.b6 { top: 35%; right: -10px; }
+.b7 { top: 60%; right: -10px; }
+.b8 { top: 85%; right: -10px; }
+.b9 { top: -8px; left: 30%; }
+.b10 { top: -8px; right: 30%; }
+
+.tabletop {
+  width: 100%;
+  height: 22px;
+  background: linear-gradient(#ccc, #555);
+  border: 3px solid #222;
+}
+
+.drawer {
+  width: 85%;
+  height: 75px;
+  background: linear-gradient(90deg, #333, #777, #333);
+  border: 5px solid #111;
+  text-align: center;
+  padding-top: 20px;
+  color: #ddd;
+}
+
+/* CONTENT MODAL */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000d;
+  z-index: 20;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.show { display: flex; }
+
+.modal-content {
+  background: #f3f0e9;
+  color: #111;
+  width: min(650px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: clamp(25px, 5vw, 55px);
+  border: 12px double #333;
+  position: relative;
+}
+
+.modal-content h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 50px;
+  margin: 10px 0;
+}
+
+.modal-content p, .modal-content li {
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 30px;
+  color: #111;
+}
+
+.back {
+  align-self: center;
+  margin: 0 auto 35px;
+  border: 1px solid #aaa;
+  background: transparent;
+  color: #eee;
+  padding: 12px 25px;
+  letter-spacing: 2px;
+}
+
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+
+@media(max-width: 950px) {
+  .room-layout { grid-template-columns: 1fr 1fr; }
+  .board { grid-column: 1 / -1; grid-row: 1; }
+}
+
+@media(max-width: 600px) {
+  .room-layout { grid-template-columns: 1fr; }
+  .board { grid-column: auto; grid-row: auto; }
+  .paper { width: 43%; }
+  .closet, .vanity { min-height: 420px; }
+  .main-title { font-size: 48px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE ONE: THE DOOR -->
+
+<section id="entrance" class="screen active">
+  <div class="eyebrow">An invitation into my world</div>
+  <h1 class="main-title">THE DRESSING ROOM</h1>
+
+  <div class="door-frame">
+    <div class="door" id="door">
+      <div class="panel top"></div>
+      <div class="panel bottom"></div>
+
+      <button class="knob" id="enterButton"
+        aria-label="Open the dressing room">❦</button>
+
+      <span class="click-label">CLICK HERE ↗</span>
+    </div>
+  </div>
+
+  <p class="enter-caption">TURN THE KNOB · ENTER MY WORLD</p>
+</section>
+
+<!-- PAGE TWO: THE DRESSING ROOM -->
+
+<section id="room" class="screen">
+
+  <header class="room-header">
+    <div class="eyebrow">The personal portfolio of Vanshika Shukla</div>
+    <h1>Behind The Seams</h1>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:23px;font-style:italic;">
+      A little vintage. A little vision. Entirely me.
+    </p>
+  </header>
+
+  <main class="room-layout">
+
+    <div class="closet">
+      <h2>THE WARDROBE</h2>
+      <div class="rail"></div>
+      <div class="clothes">
+        <div class="coat"></div>
+        <div class="coat"></div>
+        <div class="coat"></div>
+        <div class="coat"></div>
+      </div>
+      <p class="closet-caption">Every piece has a story.</p>
+    </div>
+
+    <div class="board">
+      <div class="board-heading">
+        <span>BACKSTAGE / RUNWAY EDITION</span>
+        <h2>TODAY'S LINEUP</h2>
+        <span>THE VANSHiKA EDIT · VOL. 01</span>
+      </div>
+
+      <div class="papers">
+
+        <button class="paper" onclick="openModal('archives')">
+          <span class="pin"></span>
+          <span class="issue">LOOK NO. 01</span>
+          <h3>THE<br>ARCHIVES</h3>
+          <p>Every Stitch of My Story</p>
+          <span class="view">EXPLORE MY JOURNEY ↗</span>
+        </button>
+
+        <button class="paper" onclick="openModal('atelier')">
+          <span class="pin"></span>
+          <span class="issue">LOOK NO. 02</span>
+          <h3>THE<br>ATELIER</h3>
+          <p>What I Bring to the Runway</p>
+          <span class="view">DISCOVER MY SKILLS ↗</span>
+        </button>
+
+      </div>
+    </div>
+
+    <div class="vanity">
+      <div class="mirror-frame">
+        <div class="mirror">Darling,<br>make an entrance.</div>
+        <span class="bulb b1"></span>
+        <span class="bulb b2"></span>
+        <span class="bulb b3"></span>
+        <span class="bulb b4"></span>
+        <span class="bulb b5"></span>
+        <span class="bulb b6"></span>
+        <span class="bulb b7"></span>
+        <span class="bulb b8"></span>
+        <span class="bulb b9"></span>
+        <span class="bulb b10"></span>
+      </div>
+      <div class="tabletop"></div>
+      <div class="drawer">✦ &nbsp; VANITY &nbsp; ✦</div>
+    </div>
+
+  </main>
+
+  <button class="back" onclick="goBack()">← BACK TO THE ENTRANCE</button>
+
+</section>
+
+<!-- PORTFOLIO POPUP -->
+
+<div class="modal" id="portfolioModal" role="dialog"
+  aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal()" aria-label="Close">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const entrance = document.getElementById("entrance");
+const room = document.getElementById("room");
+const door = document.getElementById("door");
+const modal = document.getElementById("portfolioModal");
+const modalBody = document.getElementById("modalBody");
+let lastFocusedElement = null;
+
+document.getElementById("enterButton").addEventListener("click", () => {
+  door.classList.add("open");
+
+  setTimeout(() => {
+    entrance.classList.remove("active");
+    room.classList.add("active");
+    window.scrollTo(0, 0);
+    document.querySelector(".back").focus();
+  }, 1100);
+});
+
+function goBack() {
+  room.classList.remove("active");
+  entrance.classList.add("active");
+  door.classList.remove("open");
+  window.scrollTo(0, 0);
+  document.getElementById("enterButton").focus();
+}
+
+const pages = {
+  archives: `
+    <div class="eyebrow">LOOK NO. 01 / THE STORY</div>
+    <h2 id="modalTitle">The Archives</h2>
+    <h3>Every Stitch of My Story</h3>
+
+    <p>Welcome to the collection of moments, experiences
+    and projects that have shaped my journey.</p>
+
+    <h3>Chapter 01: The Beginning</h3>
+    <p>Introduce yourself here. Talk about your background,
+    interests and what first inspired you.</p>
+
+    <h3>Chapter 02: The Work</h3>
+    <p>Add your previous projects, creative work, academic
+    achievements, internships or experiences here.</p>
+
+    <h3>Chapter 03: The Evolution</h3>
+    <p>Share what you have learned, how you have grown
+    and where your journey is taking you next.</p>
+
+    <p><em>To be continued, because the best stories
+    are still being written.</em></p>
+  `,
+
+  atelier: `
+    <div class="eyebrow">LOOK NO. 02 / THE TALENT</div>
+    <h2 id="modalTitle">The Atelier</h2>
+    <h3>What I Bring to the Runway</h3>
+
+    <p>Every creative has a signature. This is where
+    you showcase yours.</p>
+
+    <h3>My Creative Toolkit</h3>
+    <ul>
+      <li>Skill One: Add your strongest skill</li>
+      <li>Skill Two: Add a technical or creative ability</li>
+      <li>Skill Three: Add another area of expertise</li>
+      <li>Skill Four: Add your tools or software knowledge</li>
+    </ul>
+
+    <h3>My Signature Strengths</h3>
+    <p>Describe what makes your approach unique,
+    how you solve problems and what you bring to a team.</p>
+
+    <h3>The Next Collection</h3>
+    <p>Explain what opportunities, collaborations
+    or projects you would love to explore.</p>
+
+    <p><em>Consider this my creative calling card.</em></p>
+  `
+};
+
+function openModal(page) {
+  if (!pages[page]) return;
+  lastFocusedElement = document.activeElement;
+  modalBody.innerHTML = pages[page];
+  modal.classList.add("show");
+  document.querySelector(".close").focus();
+}
+
+function closeModal() {
+  modal.classList.remove("show");
+  modalBody.innerHTML = "";
+  if (lastFocusedElement) lastFocusedElement.focus();
+}
+
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) closeModal();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (!modal.classList.contains("show")) return;
+
+  if (event.key === "Escape") closeModal();
+
+  if (event.key === "Tab") {
+    const controls = modal.querySelectorAll("button, a[href]");
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+});
+</script>
+
+</body>
+</html>
